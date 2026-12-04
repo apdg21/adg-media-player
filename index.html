@@ -453,7 +453,11 @@ input[type=file]::file-selector-button{
 .recents-clear:hover,.recents-clear:active{color:var(--red)}
 .recents-row{display:flex;gap:9px;overflow-x:auto;padding:0 14px 4px;scrollbar-width:none}
 .recents-row::-webkit-scrollbar{display:none}
-.recent-item{width:116px;flex-shrink:0;background:transparent;border:none;padding:0;text-align:left;cursor:pointer;color:inherit;-webkit-appearance:none}
+.recent-cell{position:relative;width:116px;flex-shrink:0}
+.recent-item{width:100%;background:transparent;border:none;padding:0;text-align:left;cursor:pointer;color:inherit;-webkit-appearance:none}
+.recent-del{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(8,8,10,.74);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer;padding:0;z-index:2;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);-webkit-appearance:none}
+.recent-del:hover,.recent-del:active{background:var(--red)}
+.recent-del:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .recent-art{width:116px;height:66px;border-radius:12px;background:var(--bg3);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden;position:relative}
 .recent-art img{width:100%;height:100%;object-fit:cover}
 .recent-kind{position:absolute;left:5px;bottom:5px;font-size:8px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:rgba(0,0,0,.72);color:#fff;padding:2px 6px;border-radius:6px;backdrop-filter:blur(4px)}
@@ -2319,15 +2323,22 @@ function renderRecents(){
   card.style.display='block';
   row.innerHTML=recents.map((r,i)=>{
     const art=r.art?`<img src="${escHtml(r.art)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="this.style.display='none'">`:`<i class="${ICONS[r.kind]||'fas fa-play'}" style="color:${COLORS[r.kind]||'var(--accent)'}"></i>`;
-    return `<button class="recent-item" aria-label="Play ${escHtml(r.title||'item')}" onclick="playRecent(${i})">
-      <div class="recent-art">${art}<span class="recent-kind">${escHtml(LABELS[r.kind]||r.kind)}</span></div>
-      <div class="recent-name">${escHtml(r.title||'Untitled')}</div>
-      <div class="recent-sub">${escHtml(r.sub||'')}</div>
-    </button>`;
+    return `<div class="recent-cell">
+      <button class="recent-item" aria-label="Play ${escHtml(r.title||'item')}" onclick="playRecent(${i})">
+        <div class="recent-art">${art}<span class="recent-kind">${escHtml(LABELS[r.kind]||r.kind)}</span></div>
+        <div class="recent-name">${escHtml(r.title||'Untitled')}</div>
+        <div class="recent-sub">${escHtml(r.sub||'')}</div>
+      </button>
+      <button class="recent-del" aria-label="Remove ${escHtml(r.title||'item')} from recents" onclick="removeRecent(${i})"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+    </div>`;
   }).join('');
 }
 function playRecent(i){playEntry(recents[i]);}
-window.playRecent=playRecent;
+function removeRecent(i){
+  if(!recents[i])return;
+  recents.splice(i,1);saveRecents();renderRecents();toast('Removed from recents','info');
+}
+window.playRecent=playRecent;window.removeRecent=removeRecent;
 $('recentsClear').onclick=()=>{
   if(!recents.length)return;
   recents=[];saveRecents();renderRecents();toast('Recents cleared','info');
