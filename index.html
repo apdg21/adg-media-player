@@ -1290,12 +1290,13 @@ function loadDM(id,title){
   hideAll();hidePlaceholder();loading(true,'Loading Dailymotion…');
   const p=$('platformPlayer');p.style.display='block';
   p.removeAttribute('referrerpolicy');
-  const origin=encodeURIComponent(location.origin||'null');
-  p.src=`https://www.dailymotion.com/embed/video/${encodeURIComponent(cleanId)}?autoplay=1&mute=1&origin=${origin}`;
+  // Standalone Dailymotion player. The /embed/video/ page is domain-blocked (403);
+  // this player URL is the one that works, so keep it.
+  p.src=`https://geo.dailymotion.com/player/xpiw2.html?video=${encodeURIComponent(cleanId)}&autoplay=1&mute=0`;
   const name=title||('Dailymotion · '+cleanId);
   S.type='dailymotion';S.id=cleanId;S.playing=true;setTitle(name);setBadge('dailymotion');
   recordRecent('dailymotion',{videoId:cleanId,title:name});
-  setTimeout(()=>loading(false),1200);
+  setTimeout(()=>loading(false),1500);
 }
 function loadFB(url,title){
   hideAll();hidePlaceholder();loading(true,'Loading Facebook…');
