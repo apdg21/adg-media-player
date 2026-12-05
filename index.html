@@ -204,6 +204,14 @@ html{scroll-padding-top:84px}
 .info-bar{padding:14px 18px 16px;background:var(--bg0)}
 .vid-title{font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--text1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:7px}
 .vid-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tv2-help{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 18px;background:rgba(125,211,252,.05);border-top:1px solid var(--border);font-size:11.5px;color:#bae6fd;flex-wrap:wrap}
+.tv2-help-txt{display:flex;align-items:flex-start;gap:7px;flex:1;min-width:190px;line-height:1.55}
+.tv2-help-txt i{margin-top:2px;flex-shrink:0}
+.tv2-help-txt strong{color:#e3f5ff;font-weight:700}
+.tv2-help-acts{display:flex;gap:6px;flex-wrap:wrap}
+.tv2-hbtn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:9px;border:1px solid rgba(125,211,252,.28);background:rgba(125,211,252,.08);color:#d8f1ff;font-size:11px;font-weight:600;cursor:pointer;text-decoration:none;-webkit-appearance:none;font-family:inherit;white-space:nowrap}
+.tv2-hbtn:hover,.tv2-hbtn:active{background:rgba(125,211,252,.16)}
+.tv2-hbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .meta-chip{display:flex;align-items:center;gap:5px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
 .plat-badge{padding:3px 10px;border-radius:99px;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
 .b-yt{background:rgba(255,90,90,.12);color:#ff7a7a}
@@ -644,6 +652,13 @@ body.mini-on .page{padding-bottom:calc(172px + var(--safe-bottom))}
           <div class="meta-chip" id="metaDur" style="display:none"><i class="fas fa-clock" style="font-size:11px"></i> <span id="durTxt">—</span></div>
         </div>
       </div>
+      <div class="tv2-help" id="tv2Help" style="display:none">
+        <div class="tv2-help-txt"><i class="fas fa-circle-info" aria-hidden="true"></i> <span>Stream not starting? <strong id="tv2HelpName">This channel</strong> isn't live right now — it plays automatically when the broadcast begins.</span></div>
+        <div class="tv2-help-acts">
+          <button class="tv2-hbtn" id="tv2RetryBtn" type="button"><i class="fas fa-rotate" aria-hidden="true"></i> Retry</button>
+          <a class="tv2-hbtn" id="tv2OpenLink" href="#" target="_blank" rel="noopener"><i class="fab fa-youtube" aria-hidden="true"></i> Open on YouTube</a>
+        </div>
+      </div>
     </div>
 
     <div class="recents-card" id="recentsCard" style="display:none">
@@ -901,7 +916,7 @@ body.mini-on .page{padding-bottom:calc(172px + var(--safe-bottom))}
       <div class="tab-pane" id="tab-tv2">
         <div class="tv2-notice">
           <i class="fas fa-circle-info" style="font-size:12px;margin-top:1px;flex-shrink:0"></i>
-          <span>Official Philippine network channels — <strong>GMA, ABS-CBN, TV5 &amp; PTV</strong> — streamed straight from their own verified YouTube Live channels. If a channel shows "offline", it just isn't currently broadcasting live.</span>
+          <span>Official Philippine network channels — <strong>GMA, ABS-CBN, TV5 &amp; PTV</strong> — streamed from their own verified YouTube Live channels. Live programs start automatically. Between broadcasts YouTube shows a countdown or "unavailable" — that just means the channel is off-air, so tap <strong>Retry</strong> below the player or open it on YouTube.</span>
         </div>
         <div class="tv-filter-row" id="tv2NetScroll" role="group" aria-label="Network filter">
           <button class="tv-chip active" data-network="">📺 All</button>
@@ -1258,6 +1273,7 @@ function hideAll(){
   $('scDisplay').style.display='none';
   $('tvDisplay').style.display='none';
   $('tvInfoOverlay').classList.remove('show');
+  hideTV2Help();
   $('ctrlWrap').style.display='none';
   $('seekRow').style.display='';
   $('playBtn').classList.remove('radio-play','tv-play','sc-play');
@@ -1733,11 +1749,11 @@ const PH_CHANNELS=[
   {id:'UCqYw-CTd1dU2yGI71sEyqNw',name:'GMA News',network:'GMA',cat:'News'},
   {id:'UCKL5hAuzgFQsyrsQKgU0Qng',name:'GMA Network',network:'GMA',cat:'Entertainment'},
   {id:'UCE2606prvXQc_noEqKxVJXA',name:'ABS-CBN News',network:'ABS-CBN',cat:'News'},
+  {id:'UCvi6hEzLM-Z_unKPSuuzKvg',name:'ANC 24/7',network:'ABS-CBN',cat:'News'},
   {id:'UCaLzUKBv5iIAHKYP8hL2zFw',name:'Kapamilya Online Live',network:'ABS-CBN',cat:'Entertainment · 24/7'},
   {id:'UCstEtN0pgOmCf02EdXsGChw',name:'ABS-CBN Entertainment',network:'ABS-CBN',cat:'Entertainment'},
   {id:'UCGEbMwiX774cseKvJqF9R2g',name:'News5 Everywhere',network:'TV5',cat:'News'},
   {id:'UCzEAC4xGrhpShopTYgBhGJA',name:'ONE News PH',network:'TV5',cat:'News'},
-  {id:'UC5RvV_LtR1dxPCVFGw6dxXA',name:'PTV News',network:'Government',cat:'News'},
   {id:'UCJCUbMaY593_4SN1QPG7NFQ',name:'PTV Philippines',network:'Government',cat:'General'}
 ];
 const NET_COLORS={GMA:'var(--yellow)','ABS-CBN':'var(--accent3)',TV5:'var(--red)',Government:'var(--green)'};
@@ -1766,13 +1782,25 @@ function playTV2Channel(ch){
   hideAll();hidePlaceholder();loading(true,'Connecting to '+(ch.name||'channel')+'…');
   currentTV2=ch;
   const p=$('platformPlayer');p.style.display='block';
+  // YouTube resolves the channel's active live stream itself. When the network
+  // is between broadcasts YouTube shows a countdown or an "unavailable" notice,
+  // so remind people below the player and offer a one-tap retry.
   p.src=`https://www.youtube.com/embed/live_stream?channel=${ch.id}&autoplay=1`;
-  S.type='tv2';S.id=ch.id;S.playing=true;setTitle((ch.name||'PH Channel')+' · LIVE');setBadge('tv2');
+  S.type='tv2';S.id=ch.id;S.playing=true;setTitle(ch.name||'PH Channel');setBadge('tv2');
+  showTV2Help(ch);
   recordRecent('tv2',ch);
   setTimeout(()=>loading(false),1500);
   renderTV2List();
 }
-window.playTV2Channel=playTV2Channel;
+function showTV2Help(ch){
+  const bar=$('tv2Help');if(!bar||!ch)return;
+  $('tv2HelpName').textContent=ch.name||'this channel';
+  $('tv2OpenLink').href='https://www.youtube.com/channel/'+encodeURIComponent(ch.id)+'/live';
+  bar.style.display='flex';
+}
+function hideTV2Help(){const bar=$('tv2Help');if(bar)bar.style.display='none';}
+function reloadTV2(){if(currentTV2)playTV2Channel(currentTV2);}
+window.playTV2Channel=playTV2Channel;window.reloadTV2=reloadTV2;
 function addTV2ToPlaylist(ch){
   if(!ch)return;
   addToPlaylist({type:'tv2',channelId:ch.id,channelName:ch.name,channelNetwork:ch.network,channelCat:ch.cat,title:(ch.name||'PH Channel')+' · LIVE'});
@@ -1786,6 +1814,11 @@ $('tv2NetScroll').querySelectorAll('.tv-chip').forEach(chip=>{
     renderTV2List();
   };
 });
+$('tv2RetryBtn').onclick=()=>{
+  if(!currentTV2){toast('Pick a channel first','info');return;}
+  reloadTV2();
+  toast('Reconnecting to '+currentTV2.name+'…','info');
+};
 
 /* ── Radio iframe engine ── */
 function radioMetaFor(st){
