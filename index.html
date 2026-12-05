@@ -81,6 +81,7 @@ html{scroll-padding-top:84px}
   background:radial-gradient(60% 100% at 50% 0%,rgba(255,176,32,.07),transparent 70%);
 }
 .page-main{position:relative;z-index:1;display:flex;flex-direction:column;gap:0;min-width:0}
+.page-rail{display:contents}
 
 /* ── Player ── */
 .player-card{position:relative;background:#000;border:0;border-bottom:1px solid var(--border);overflow:hidden}
@@ -511,7 +512,9 @@ body.mini-on .page{padding-bottom:calc(172px + var(--safe-bottom))}
   .page-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
   .player-card{border-radius:24px;border:1px solid var(--border);overflow:hidden}
   .input-card{margin:0;border-radius:24px}
-  .sidebar{position:sticky;top:84px;width:320px;flex-shrink:0;background:var(--bg1);border-radius:24px;border:1px solid var(--border);overflow:hidden;z-index:1}
+  .sidebar{width:auto;flex-shrink:0;background:var(--bg1);border-radius:24px;border:1px solid var(--border);overflow:hidden;z-index:1}
+  .page-rail{display:flex;flex-direction:column;gap:14px;width:clamp(340px,34vw,430px);flex-shrink:0;position:sticky;top:84px;max-height:calc(100vh - 106px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+  .sidebar .playlist-body{max-height:clamp(200px,36vh,380px)!important}
   .bottom-nav{display:none}
   .drawer,.drawer-overlay{display:none!important}
   .toasts{left:auto;width:320px;right:22px}
@@ -649,6 +652,26 @@ body.mini-on .page{padding-bottom:calc(172px + var(--safe-bottom))}
         <button class="recents-clear" id="recentsClear">Clear</button>
       </div>
       <div class="recents-row" id="recentsRow"></div>
+    </div>
+
+  </div>
+
+  <div class="page-rail">
+    <div class="sidebar" id="sidebar">
+      <div class="drawer-hdr" style="padding:14px">
+        <div class="drawer-title">
+          <i class="fas fa-list-music" style="color:var(--accent2);font-size:14px"></i>
+          Playlist
+          <span class="count-pill" id="deskCount">0</span>
+          <span class="save-dot" id="deskSaveDot" title="Saved to local storage" style="display:none"></span>
+        </div>
+        <div class="drawer-acts">
+          <button class="dact" id="deskShuffle" title="Shuffle"><i class="fas fa-shuffle"></i></button>
+          <button class="dact" id="deskRepeat" title="Repeat"><i class="fas fa-repeat"></i></button>
+          <button class="dact" id="deskClear" title="Clear all"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+      <div class="playlist-body" id="deskList" style="max-height:400px"></div>
     </div>
 
     <div class="input-card">
@@ -890,23 +913,6 @@ body.mini-on .page{padding-bottom:calc(172px + var(--safe-bottom))}
         <div class="tv-list" id="tv2List"></div>
       </div>
     </div>
-  </div>
-
-  <div class="sidebar" id="sidebar">
-    <div class="drawer-hdr" style="padding:14px">
-      <div class="drawer-title">
-        <i class="fas fa-list-music" style="color:var(--accent2);font-size:14px"></i>
-        Playlist
-        <span class="count-pill" id="deskCount">0</span>
-        <span class="save-dot" id="deskSaveDot" title="Saved to local storage" style="display:none"></span>
-      </div>
-      <div class="drawer-acts">
-        <button class="dact" id="deskShuffle" title="Shuffle"><i class="fas fa-shuffle"></i></button>
-        <button class="dact" id="deskRepeat" title="Repeat"><i class="fas fa-repeat"></i></button>
-        <button class="dact" id="deskClear" title="Clear all"><i class="fas fa-trash"></i></button>
-      </div>
-    </div>
-    <div class="playlist-body" id="deskList" style="max-height:400px"></div>
   </div>
 </div>
 
