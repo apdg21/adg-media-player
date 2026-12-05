@@ -1,9 +1,10 @@
 /* ADG Media Player — app-shell service worker.
    Only same-origin shell assets are cached; media streams and APIs always
    go straight to the network so live content never comes from cache. */
-const CACHE = 'adg-shell-v1';
+const CACHE = 'adg-shell-v2';
+// The deployed app lives at the site root ("/"), not at a file path.
 const SHELL = [
-  './adg-media-player.html',
+  './',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
@@ -35,16 +36,24 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return; // never touch CDNs/streams/APIs
 
   if (req.mode === 'navigate') {
-    // Network-first so a new build is picked up, cached shell as offline fallback.
-    event.respondWith(
-      fetch(req)
-        .then(res => {
+    // Network-first so a new build is picked up, app shell as offline fallback.
+    // Older installs still launch /adg-media-player.html (a 404 on the deployed
+    // worker) — those get the cached shell too, so the app recovers on next open.
+    event.respondWith((async () => {
+      try {
+        const res = await fetch(req);
+        if (res.ok) {
           const copy = res.clone();
-          caches.open(CACHE).then(cache => cache.put('./adg-media-player.html', copy));
+          caches.open(CACHE).then(cache => cache.put('./', copy));
           return res;
-        })
-        .catch(() => caches.match('./adg-media-player.html'))
-    );
+        }
+        const hit = await caches.match('./');
+        return hit || res;
+      } catch (err) {
+        const hit = await caches.match('./');
+        return hit || Response.error();
+      }
+    })());
     return;
   }
 
